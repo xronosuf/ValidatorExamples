@@ -1,0 +1,43 @@
+\documentclass{ximera}
+%\input{../preamble}
+\title{Advanced Feedback}
+%\providecommand{\HCode}[1]{}
+
+\begin{document}
+
+\begin{abstract}
+    Example of dynamic student feedback checks
+\end{abstract}
+\maketitle
+
+\begin{javascript}
+
+// Subfunction to determine how many terms there are
+
+function termCount(studentTree,instructorTree) {
+    
+    console.log(studentTree.tree);
+
+    console.log(instructorTree.tree);
+
+    if ((studentTree.tree.length==instructorTree.tree.length))
+    {
+        console.log('The student has entered the correct number of terms!')
+    } else if ((studentTree.tree.length<instructorTree.tree.length)) {
+        console.log('The student appears to be missing at least one term?')
+    } else {console.log('The student appears to have too many terms?')};
+    return (studentTree.equals(instructorTree));
+}
+
+
+\end{javascript}
+
+\begin{problem}
+    The following answer box is expecting the answer: $3x^2 + 2x - 1$. The validator is flagged to check student answer for variable name, and number of terms.
+
+    $\answer[validator=termCount]{3x^2 + 2x - 1}$
+
+\end{problem}
+
+
+\end{document}

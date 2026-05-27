@@ -1,0 +1,42 @@
+\documentclass{ximera}
+%\input{../preamble}
+
+% (running on Debian, switching to user mode!)tlmgr revision 39298 (2016-01-07 03:44:29 +0100)tlmgr using installation: /usr/share/texlive
+
+\title{factorCheck}
+\begin{document}
+\begin{abstract}%%%%%%
+    Checks provided factoring to see if it matches author's factoring.
+\end{abstract}
+\maketitle
+%%%
+%%%
+\begin{problem}
+    This validator checks to see if the provided ``factored form'' from the student is actually factored in a similar way to the author-provided ``factored form''.
+    
+    For example, if you have the polynomial $x^3 - 4x^2 - 4x + 16$, you might want the student to just do the factor by grouping step and want them to enter in $(x^2-4)(x-4)$. Try trying in the full polynomial versus a fully factored version, versus the desired version: $\answer[validator=factorCheck]{(x^2-4)(x-4)}$
+\end{problem}
+
+
+
+
+\begin{problem}
+    Now, let's say you want them to fully factor, not just factor by grouping. Try the factor by grouping version versus unfactored vs fully factored here: $\answer[validator=factorCheck]{(x-2)(x+2)(x-4)}$
+\end{problem}
+
+\begin{problem}
+    Adding another problem here that deliberately has some repeated factors to test out if they work. The answer should be $(x-1)^3(x+1)(x^2-1)$ (Also testing the 'not fully factored version is the target to accept').
+    
+    $\answer[validator=factorCheck]{(x-1)^3(x+1)(x^2-1)}$
+\end{problem}
+
+
+\subsection*{Potential Problems and Pitfalls}
+
+This validator assumes that we don't care how constants are moved between factors. So $(2x-4)(x-1)$ and $2(x-2)(x-1)$ will be evaluated as the same. This can be a feature or a problem depending on if you want to allow for the constants to be transfered between factors. 
+
+%The current generation of Ximera \textit{really} isn't designed to have this level of custom validation check - so the actual validator code is remarkably hacky and intensely exploits how the data was saved in the backend of the javascript libraries \textit{at the time I wrote the validator}. The current generation of this validator is fairly robust, but future patches to underlying systems may break it. Currently, as long as numeric exponents are actually simplified (e.g. students write an exponent as 2 instead of 1+1) things seem to work pretty much as expected (including correctly handling negative signs, simplified exponents, and fractions). Some irrational and weird numbers might cause issues, but that is more to do with needing to figure out how numbers in weird formats might be submitted or encoded and I don't have enough data for that yet.
+
+
+
+\end{document}

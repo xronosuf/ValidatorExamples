@@ -1,0 +1,24 @@
+\documentclass{ximera}
+%\input{../preamble}
+\title{multiAns}
+\begin{document}
+\begin{abstract}
+    Demonstrates a way to provide multiple acceptable answers from students.
+\end{abstract}
+\maketitle
+
+
+\subsection*{What it does}
+    This validator allows an instructor to provide a list of acceptable answers for a given answer prompt.
+
+
+\subsection*{Example}
+    \begin{problem}
+        The following answer prompt will accept any of the following functions as correct: $\sin(t)$, $\tan(x)$, $e^\pi$, $21x^3 + 1$, $ex + \pi$.
+        \[
+            \answer[validator=multiAns]{[\sin(t),\tan(x),e^\pi,21x^3 + 1,ex + \pi]}
+        \]
+    \end{problem}
+
+
+\end{document}
