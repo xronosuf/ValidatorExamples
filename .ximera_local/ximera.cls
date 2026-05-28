@@ -1450,17 +1450,18 @@ function compSubTree(f, treeOne,treeTwo) {
 /*
 HOW THIS SHOULD WORK:
     Initially check to make sure the submitted answer (and proposed answer) are at least in some kind of theoretically factored form.
-
+    
     Next duplicate the raw trees so we can mess with them without worrying about changing the original.
-
-    Fold up any exponents on both trees so that our root node is of the form: ['*',factor1,factor2,factor3,...].
+    
+    Fold up any exponents on both trees so that our root node is of the form: ['*',factor1,factor2,factor3,...]. 
         This includes killing off any leading negative signs (again we'll compare for equality using the original raw string)
-
+    
     Now call a recursive function to deep-dive into each factor to find what degree that factor actually is.
         Will also identify if the factor isn't even a factor, in which case we will return a negative value to negate the answer.
-
+        
     Once we have the degree for each factor, now we can compare the instructor degree list and student degree list as intended.
 */
+
 
 // Subfunction to identify if something is a number:
 
@@ -1476,44 +1477,46 @@ function isPosInt(numb) {
     {return true} else {return false}
 }
 
+
 // This does a recursion through a factor to eventually find it's degree - assuming it's a polynomial.
 
 function degreeHunt(tree,position,curDeg) {
     //(Re)set curDeg just in case:
     var curDeg=0;
-
+    
     // First, let's figure out what to do about negative signs, since they can be annoying.
     //  I think there's three possibilities, it's a negative array, a negative x, or a negative number.
-
+    
     if (tree[position][0]=='-') {
         debugText('Processing a minus sign.');
         if (tree[position][1]=='x') {
             // We found a ``-x'' term within our factor, so that's degree 1 I guess!
-
+            
             debugText('Found a -x term!');
             curDeg = Math.max(curDeg,1);
-
+            
         } else if (Array.isArray(tree[position][1])) {
             // Else if there's a negative outside of an array, just bypass the negative and keep digging for an exponent sign.
-
+            
             debugText('Found a negative Array term!');
             let tempVal = degreeHunt(tree[position],1)
             if (tempVal<0) { return (-1)} else {
                 curDeg = Math.max(curDeg,tempVal);
             }
-
+            
+            
         }// Note that, if it's a negative number, I don't care about it, so no need for an ``else''.
     } else if (tree[position][0]=='apply') {
         debugText('Processing an apply symbol.');
         // any 'apply' is inevitably a function that isn't a polynomial.
         //  Although, only if it actually has an 'x' in there - so I need to fix/update that at some point.
-
+        
         // To find out if the apply is actually just a number or not, we need to recurs through every sub-node looking for an 'x'.
         //  If the degree ends up positive, then we have a variable inside the apply function it's not a polynomial.
         //  If the degree ends up zero, then it's ultimately some bizarre number formation and we're fine.
-
+        
         var tempDeg = 0;
-
+        
         for (var j = 1; j<tree[position].length; ++j) {
             // Walk the array to find any powers of x.
             if (tree[position][j]=='x') {
@@ -1532,55 +1535,56 @@ function degreeHunt(tree,position,curDeg) {
     } else if (tree[position][0]=='^') {
         // Now we process the exponent sign case, but be careful cause students do crazy shit,
         //  So it might be a x^N situation, but it might be some other shenanigans.
-
+        
         debugText('Processing an exponential sign.');
-
+        
         if ((tree[position][1]=='x')*(isPosInt(tree[position][2]))) {
             // We have something like x^N
-
+            
             debugText('We have x^N');
-
+            
             curDeg = Math.max(curDeg,tree[position][2]);
-
+            
         } else if (tree[position][1]=='x') {
             // If the base is x but it's not being raised to an integer power, then it's not a proper monomial.
             //  Note that we are assuming here that students won't put shit like ``1+1'' as the power, if so, it will be marked wrong.
-
+            
             debugText('We have x^(g(x)) but g(x) is not a positive integer.');
-
+            
             return -1;
-
+            
         } else if ((isNum(tree[position][1]))*(isNum(tree[position][2]))) {
             // This means we have a^b which is still just a number, so it's fine... but doesn't give a degree.
-
+            
             debugText('We have a^b');
-
+            
         } else if ((Array.isArray(tree[position][1]))*(isPosInt(tree[position][2]))) {
             // We have something of the form (f(x))^N which might be a part of a factor.
             //  We recurse on the array, and multiply the result by the N.
-
+            
             debugText('We have f(x)^N');
             let tempVal = tree[position][2]*degreeHunt(tree[position],1,curDeg);
             if (tempVal<0) { return (-1)} else {
                 curDeg = Math.max(curDeg,tempVal);
             }
 
+            
         } else {
             // All other situations are inevitably not polynomials.
-
+            
             return (-1);
         }
     } else if (tree[position][0]=='/') {
         // This is problematic, because the only way we can allow a division is if the denominator is just a number.
         //  But if the denominator has an 'x' anywhere in it, then we have a problem...
-
+        
         debugText('Processing a division sign.');
-
+        
         if (tree[position][2]=='x') {
             // We're dividing by x, which is bad.
-
+            
             debugText('Dividing by x, naughty naughty!');
-
+            
             return (-1);
         } else if (Array.isArray(tree[position][2])) {
             //  Let's try doing a recurs, and if we get a result that isn't 0, then that means there's an 'x' so we return -1.
@@ -1588,13 +1592,13 @@ function degreeHunt(tree,position,curDeg) {
                 // If it's not 0, then we found an 'x' or something that invalidates the polynomial.
                 return (-1)
             } // otherwise we have some kind of 'dividing by a number' situation, so it's fine, and doesn't impact degree.
-
+            
         }
-
+        
         // Now that we've dealt with the possibilities that cause a non-polynomial function, we can proceed assuming it is just division by a number.
-
+        
         debugText('The denominator is just a number, so we need to check the numerator.');
-
+        
         if (tree[position][1]=='x') {
             // If we've made it past the first two hurtles, then the bottom is just a number of some form.
             //  So if the top is 'x', then we have something like ``x/a'' which is still a degree 1 factor.
@@ -1603,21 +1607,21 @@ function degreeHunt(tree,position,curDeg) {
         } else if (Array.isArray(tree[position][1])) {
             // If the top of the fraction is an array - but we've already reduced to case where denominator is a number.
             //  So we need to figure out if there is a degree in the top to count.
-
+            
             debugText('We found a fraction with an array for the numerator.')
             var tempVal = degreeHunt(tree[position],1,0)
             debugText('I think the numerator degree from the array is: '+tempVal);
             if (tempVal<0) { return (-1)} else {
                  var curDeg = Math.max(curDeg,tempVal);
             }
-
+            
         }// Note that if none of the above, then it's just a/b, which is fine and doesn't impact degree.
 
     } else if (tree[position][0]=='*') {
         // If we are multiplying, we could be multiplying a bunch of terms - maybe a bunch of x terms.
-
+        
         debugText('Processing a product sign.');
-
+        
         var tempDeg = 0;
         for (var j = 0; j<tree[position].length; ++j) {
             // Add the degree of each thing being multiplied, even though most are probably zero.
@@ -1628,7 +1632,7 @@ function degreeHunt(tree,position,curDeg) {
             } else if (Array.isArray(tree[position][j])) {
                 // If the term is an array, then we need to recurs to find the degree.
                 // let tempVal=degreeHunt(tree[position],j,0);
-                if (degreeHunt(tree[position],j,0)<0) {
+                if (degreeHunt(tree[position],j,0)<0) { 
                     return (-1)
                 } else if (degreeHunt(tree[position],j,0)==0){
                     debugText('No degree term found inside product sign, so we stay at degree: '+tempDeg);
@@ -1644,9 +1648,9 @@ function degreeHunt(tree,position,curDeg) {
         debugText('So we set the curDeg to: '+curDeg);
     } else {
         // If it's none of the above, then we should just recurs on any arrays we find.
-
+        
         debugText('Processing an unknown sign... Specifically: '+tree[position][0]);
-
+        
         for (var j = 0; j<tree[position].length; ++j) {
             // Walk the array to find any powers of x.
             if (tree[position][j]=='x') {
@@ -1660,7 +1664,7 @@ function degreeHunt(tree,position,curDeg) {
                 }
             }// Any other option is degree 0, so no need for an else.
         }
-
+        
     }
     debugText('Made it to the end of the degreeHunt function, which means we need to return a curDeg variable, which is: '+curDeg);
     return curDeg
@@ -1675,38 +1679,50 @@ function JNFisFactored(factorTree) {
     {return true} else {return false}
 }
 
+
 function factorCheck(f,g) {
     // This validator is designed to check that a student is submitting a factored polynomial. It works by:
     //  Checking that the degree of each factor matches between student submitted and instructor submitted answers (NOT order sensitive),
     //  Checking that the submitted answer and the expected answer are the same via real Ximera evaluation,
     //  Checking that the outer most (last to be computed when following order of operations) operation is multiplication.
     //  It ignores degree 0 terms for degree check, and now can ignore factored out negative signs.
-
+    
+    
     debugText(f.tree);
     debugText(g.tree);
 
     if (JNFisFactored(g.tree)==false) {
+    if (typeof displayMessageBelowCurrentAnswer === "function") {
+    displayMessageBelowCurrentAnswer("Answer rejected, instructor answer not in a factored form. Bad instructor, no donut.");
+        }
         console.log('Answer rejected, instructor answer not in a factored form. Bad instructor, no donut.');
         return false
     }
-
+    
     // First we check to make sure it is in *a* factored form:
     if (JNFisFactored(f.tree)==true) {
+    // if (typeof displayMessageBelowCurrentAnswer === "function") {
+    //displayMessageBelowCurrentAnswer("The student answer is at least in *a* factored form.");
+        //}
         console.log('The student answer is at least in *a* factored form.');
-
+        
+        
     } else {
+    if (typeof displayMessageBelowCurrentAnswer === "function") {
+    displayMessageBelowCurrentAnswer("Answer rejected, student answer not in a factored form.");
+        }
         console.log('Answer rejected, student answer not in a factored form.');
         return false
     }
-
+    
     // Let's duplicate the trees to manipulate, so we keep the original correctly.
     var studentAns=f.tree
     var instructorAns=g.tree
-
+    
     // Also, if there is a factored out negative, let's just kill that, since we aren't doing a funtion comparison on this part:
     while (studentAns[0]=='-'){studentAns = studentAns[1];};
     while (instructorAns[0]=='-'){instructorAns = instructorAns[1];};
-
+    
     // Now we want to fold up any root-level exponents into duplicate children of the master tree,
     //  This lets us assume the top-level node has 1 child per factor.
     debugText('folding up external exponents of studentTree  so factors do not have exponents');
@@ -1718,6 +1734,9 @@ function factorCheck(f,g) {
             debugText('Ok, I folded up a term, so hopefully our student vector still makes sense. It is now: '+studentAns);
         } else if (studentAns[i][0] == '^') {
             //if we have a power, but not a positive integer power, then we have a non-polynomial factor, so we're done.
+            if (typeof displayMessageBelowCurrentAnswer === "function") {
+            displayMessageBelowCurrentAnswer("I think I found a non-polynomial term, specifically some root term has a non natural number (or zero) power.");
+                }
             console.log('I think I found a non-polynomial term, specifically some root term has a non natural number (or zero) power.');
             return false;
         }
@@ -1736,72 +1755,88 @@ function factorCheck(f,g) {
         } else if (instructorAns[i][0] == '^') {
             //if we have a power, but not a positive integer power, then we have a non-polynomial factor, so we're done.
             return false;
+            if (typeof displayMessageBelowCurrentAnswer === "function") {
+            displayMessageBelowCurrentAnswer("Found a non-polynomial term in the instructor answer... huh... Check the code!");
+                }
             console.log('Found a non-polynomial term in the instructor answer... huh... Check the code!');
         }
     }
     debugText('After all preprocessing my instructorAns vector is: '+instructorAns);
-
+    
     /*
         ::NOW LETS PROCESS THE STUDENT ANSWER::
     */
-
+    
     var studentDegList=[0]
     for (var i = 0; i<studentAns.length; ++i) {
         if (studentAns[i] == 'x') {
             // If the factor is simply 'x', then it's a degree 1 factor... yay...
             studentDegList.push(1);
-            debugText('Found another factors degree, so now studentDegList is: '+studentDegList);
+            debugText('Found another factors degree, so now studentDegList is: '+studentDegList); 
         } else if (Array.isArray(studentAns[i])) {
             // Otherwise, if it is an array, we have something to go hunting in.
             studentDegList.push(degreeHunt(studentAns,i,0));
-            debugText('Found another factors degree, so now studentDegList is: '+studentDegList);
+            debugText('Found another factors degree, so now studentDegList is: '+studentDegList); 
         }// Note that the only other possibility is it being a number, which we don't care about.
     }
     studentDegList = studentDegList.filter(x => x!==0);// Remove all zeros from the array to avoid stupid padded constant multipliers.
     studentDegList.sort();// Sort the result so that we can later compare it to the instructor version.
     debugText('The final List of Factor Degrees given by the student is: ' + studentDegList);
-
+    
     if (studentDegList.some(elem => elem<0)) {
+        if (typeof displayMessageBelowCurrentAnswer === "function") {
+        displayMessageBelowCurrentAnswer("I think one of the student factors is NOT a polynomial. So I am rejecting the answer.");
+            }
         console.log('I think one of the student factors is NOT a polynomial. So I am rejecting the answer.');
         return false
         }
-
+    
+    
     /*
         ::NOW LETS PROCESS THE INSTRUCTOR ANSWER::
     */
-
+    
     var instructorDegList=[0]
     for (var i = 0; i<instructorAns.length; ++i) {
         if (instructorAns[i] == 'x') {
             // If the factor is simply 'x', then it's a degree 1 factor... yay...
             instructorDegList.push(1);
-            debugText('Found another factors degree, so now instructorDegList is: '+instructorDegList);
+            debugText('Found another factors degree, so now instructorDegList is: '+instructorDegList); 
         } else if (Array.isArray(instructorAns[i])) {
             // Otherwise, if it is an array, we have something to go hunting in.
             instructorDegList.push(degreeHunt(instructorAns,i,0));
-            debugText('Found another factors degree, so now instructorDegList is: '+instructorDegList);
+            debugText('Found another factors degree, so now instructorDegList is: '+instructorDegList); 
         }// Note that the only other possibility is it being a number, which we don't care about.
     }
     instructorDegList = instructorDegList.filter(x => x!==0);// Remove all zeros from the array to avoid stupid padded constant multipliers.
     instructorDegList.sort();// Sort the result so that we can later compare it to the instructor version.
     debugText('The final List of Factor Degrees given by the instructor is: ' + instructorDegList);
-
+    
     if (instructorDegList.some(elem => elem<0)) {
+        if (typeof displayMessageBelowCurrentAnswer === "function") {
+        displayMessageBelowCurrentAnswer("I think one of the instructor factors is NOT a polynomial. So I am rejecting the answer.");
+            }
         console.log('I think one of the instructor factors is NOT a polynomial. So I am rejecting the answer.');
         return false
         }
-
+    
    /*
         ::NOW WE COMPARE::
    */
-
+    
     if (studentDegList.length!=instructorDegList.length){
+        if (typeof displayMessageBelowCurrentAnswer === "function") {
+        displayMessageBelowCurrentAnswer("Ans Rejected: Wrong number of factors.");
+            }
         console.log('Ans Rejected: Wrong number of factors.');
         return false
         }
-
+    
     for (var i = 0; i<studentDegList.length; ++i) {
         if (studentDegList[i] !== instructorDegList[i]) {
+        if (typeof displayMessageBelowCurrentAnswer === "function") {
+        displayMessageBelowCurrentAnswer("Ans Rejected: At least one factor is the wrong degree.");
+            }
         console.log('Ans Rejected: At least one factor is the wrong degree.');
         return false
         }
@@ -1809,6 +1844,9 @@ function factorCheck(f,g) {
 
     if (f.equals(g)){
         } else {
+        if (typeof displayMessageBelowCurrentAnswer === "function") {
+        displayMessageBelowCurrentAnswer("Ans Rejected: Factors do not expand to original Polynomial.");
+            }
         console.log('Ans Rejected: Factors do not expand to original Polynomial.');
         }
 

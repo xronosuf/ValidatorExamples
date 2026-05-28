@@ -271,16 +271,25 @@ function factorCheck(f,g) {
     debugText(g.tree);
 
     if (JNFisFactored(g.tree)==false) {
+    if (typeof displayMessageBelowCurrentAnswer === "function") {
+    displayMessageBelowCurrentAnswer("Answer rejected, instructor answer not in a factored form. Bad instructor, no donut.");
+        }
         console.log('Answer rejected, instructor answer not in a factored form. Bad instructor, no donut.');
         return false
     }
     
     // First we check to make sure it is in *a* factored form:
     if (JNFisFactored(f.tree)==true) {
+    if (typeof displayMessageBelowCurrentAnswer === "function") {
+    displayMessageBelowCurrentAnswer("The student answer is at least in *a* factored form.");
+        }
         console.log('The student answer is at least in *a* factored form.');
         
         
     } else {
+    if (typeof displayMessageBelowCurrentAnswer === "function") {
+    displayMessageBelowCurrentAnswer("Answer rejected, student answer not in a factored form.");
+        }
         console.log('Answer rejected, student answer not in a factored form.');
         return false
     }
@@ -304,6 +313,9 @@ function factorCheck(f,g) {
             debugText('Ok, I folded up a term, so hopefully our student vector still makes sense. It is now: '+studentAns);
         } else if (studentAns[i][0] == '^') {
             //if we have a power, but not a positive integer power, then we have a non-polynomial factor, so we're done.
+            if (typeof displayMessageBelowCurrentAnswer === "function") {
+            displayMessageBelowCurrentAnswer("I think I found a non-polynomial term, specifically some root term has a non natural number (or zero) power.");
+                }
             console.log('I think I found a non-polynomial term, specifically some root term has a non natural number (or zero) power.');
             return false;
         }
@@ -322,6 +334,9 @@ function factorCheck(f,g) {
         } else if (instructorAns[i][0] == '^') {
             //if we have a power, but not a positive integer power, then we have a non-polynomial factor, so we're done.
             return false;
+            if (typeof displayMessageBelowCurrentAnswer === "function") {
+            displayMessageBelowCurrentAnswer("Found a non-polynomial term in the instructor answer... huh... Check the code!");
+                }
             console.log('Found a non-polynomial term in the instructor answer... huh... Check the code!');
         }
     }
@@ -348,6 +363,9 @@ function factorCheck(f,g) {
     debugText('The final List of Factor Degrees given by the student is: ' + studentDegList);
     
     if (studentDegList.some(elem => elem<0)) {
+        if (typeof displayMessageBelowCurrentAnswer === "function") {
+        displayMessageBelowCurrentAnswer("I think one of the student factors is NOT a polynomial. So I am rejecting the answer.");
+            }
         console.log('I think one of the student factors is NOT a polynomial. So I am rejecting the answer.');
         return false
         }
@@ -374,6 +392,9 @@ function factorCheck(f,g) {
     debugText('The final List of Factor Degrees given by the instructor is: ' + instructorDegList);
     
     if (instructorDegList.some(elem => elem<0)) {
+        if (typeof displayMessageBelowCurrentAnswer === "function") {
+        displayMessageBelowCurrentAnswer("I think one of the instructor factors is NOT a polynomial. So I am rejecting the answer.");
+            }
         console.log('I think one of the instructor factors is NOT a polynomial. So I am rejecting the answer.');
         return false
         }
@@ -383,12 +404,18 @@ function factorCheck(f,g) {
    */
     
     if (studentDegList.length!=instructorDegList.length){
+        if (typeof displayMessageBelowCurrentAnswer === "function") {
+        displayMessageBelowCurrentAnswer("Ans Rejected: Wrong number of factors.");
+            }
         console.log('Ans Rejected: Wrong number of factors.');
         return false
         }
     
     for (var i = 0; i<studentDegList.length; ++i) {
         if (studentDegList[i] !== instructorDegList[i]) {
+        if (typeof displayMessageBelowCurrentAnswer === "function") {
+        displayMessageBelowCurrentAnswer("Ans Rejected: At least one factor is the wrong degree.");
+            }
         console.log('Ans Rejected: At least one factor is the wrong degree.');
         return false
         }
@@ -396,6 +423,9 @@ function factorCheck(f,g) {
 
     if (f.equals(g)){
         } else {
+        if (typeof displayMessageBelowCurrentAnswer === "function") {
+        displayMessageBelowCurrentAnswer("Ans Rejected: Factors do not expand to original Polynomial.");
+            }
         console.log('Ans Rejected: Factors do not expand to original Polynomial.');
         }
 

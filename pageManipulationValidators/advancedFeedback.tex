@@ -11,22 +11,111 @@
 \maketitle
 
 \begin{javascript}
+// Helper function to see if I can get stuff to output to the page itself...
+
+// Keeps track of the answer box/problem the student most recently interacted with.
+window.ximeraFeedbackContext = window.ximeraFeedbackContext || {
+  answer: null,
+  problem: null
+};
+
+function rememberXimeraFeedbackContext(event) {
+  if (!event.target || !event.target.closest) return;
+
+  const problem = event.target.closest(".problem-environment");
+  if (problem) {
+    window.ximeraFeedbackContext.problem = problem;
+  }
+
+  const answer = event.target.closest(".answer.respondable, .answer");
+  if (answer) {
+    window.ximeraFeedbackContext.answer = answer;
+    window.ximeraFeedbackContext.problem =
+      answer.closest(".problem-environment") || problem;
+  }
+}
+
+document.addEventListener("focusin", rememberXimeraFeedbackContext, true);
+document.addEventListener("click", rememberXimeraFeedbackContext, true);
+document.addEventListener("input", rememberXimeraFeedbackContext, true);
+
+
+// Displays a message underneath the current answer box.
+function displayMessageBelowCurrentAnswer(text) {
+  const context = window.ximeraFeedbackContext || {};
+
+  let answer = null;
+
+  if (document.activeElement && document.activeElement.closest) {
+    answer = document.activeElement.closest(".answer.respondable, .answer");
+  }
+
+  answer = answer || context.answer;
+
+  let problem =
+    (answer && answer.closest(".problem-environment")) ||
+    context.problem ||
+    document.querySelector(".problem-environment");
+
+  if (!problem) {
+    console.warn("Could not find a Ximera problem environment.");
+    return null;
+  }
+
+  if (!answer) {
+    const answers = problem.querySelectorAll(".answer.respondable, .answer");
+    if (answers.length > 0) {
+      answer = answers[answers.length - 1];
+    }
+  }
+
+  let messageBox = problem.querySelector(".custom-answer-feedback");
+
+  if (!messageBox) {
+    messageBox = document.createElement("div");
+    messageBox.classList.add("custom-answer-feedback");
+    messageBox.setAttribute("role", "status");
+    messageBox.setAttribute("aria-live", "polite");
+
+    messageBox.style.display = "block";
+    messageBox.style.marginTop = "0.75em";
+    messageBox.style.padding = "0.5em 0.75em";
+    messageBox.style.borderLeft = "4px solid #666";
+    messageBox.style.background = "rgba(0, 0, 0, 0.04)";
+  }
+
+  messageBox.textContent = text;
+
+  if (answer && problem.contains(answer)) {
+    answer.insertAdjacentElement("afterend", messageBox);
+  } else {
+    problem.appendChild(messageBox);
+  }
+
+  return messageBox;
+}
 
 // Subfunction to determine how many terms there are
 
-function termCount(studentTree,instructorTree) {
-    
-    console.log(studentTree.tree);
+function termCount(studentTree, instructorTree) {
+  console.log(studentTree.tree);
+  console.log(instructorTree.tree);
 
-    console.log(instructorTree.tree);
+  if (studentTree.tree.length == instructorTree.tree.length) {
+    displayMessageBelowCurrentAnswer(
+      "You have entered the correct number of terms."
+    );
+  } else if (studentTree.tree.length < instructorTree.tree.length) {
+    displayMessageBelowCurrentAnswer(
+      "It looks like your answer may be missing at least one term."
+    );
+  } else {
+    displayMessageBelowCurrentAnswer(
+      "It looks like your answer may have too many terms."
+    );
+  }
 
-    if ((studentTree.tree.length==instructorTree.tree.length))
-    {
-        console.log('The student has entered the correct number of terms!')
-    } else if ((studentTree.tree.length<instructorTree.tree.length)) {
-        console.log('The student appears to be missing at least one term?')
-    } else {console.log('The student appears to have too many terms?')};
-    return (studentTree.equals(instructorTree));
+  return studentTree.equals(instructorTree);
 }
 
 
@@ -37,6 +126,25 @@ function termCount(studentTree,instructorTree) {
 
     $\answer[validator=termCount]{3x^2 + 2x - 1}$
 
+\end{problem}
+
+
+\begin{problem}
+    The answer should be $(x+1)(x+2)$ in its factored form, not the expanded form.
+    $\answer[validator=factorCheck]{(x+1)(x+2)}$
+\end{problem}
+
+
+\begin{problem}
+    The answer should be $(x+1)(x+2)$ in its factored form, not the expanded form... BUT the supplied answer (in the code) has a typo! 
+    $\answer[validator=factorCheck]{(x+1)(x+2^x)}$
+\end{problem}
+
+
+
+\begin{problem}
+    The answer should be $(x+1)(x+2)$ in its factored form, not the expanded form... BUT the supplied answer (in the code) has a (different) typo! 
+    $\answer[validator=factorCheck]{(x+1)(x+2) - 4}$
 \end{problem}
 
 
